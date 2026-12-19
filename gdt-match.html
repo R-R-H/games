@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GD&amp;T Match</title>
+<meta name="description" content="Learn the 14 GD&amp;T symbols in a quick timed matching game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;600&family=Martian+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:light-dark(#eef5e4,#1e2a22);--grid:light-dark(#e0ecd2,#233129);--grid2:light-dark(#d0e2bc,#2a3a30);--ink:light-dark(#1f2a22,#eef3e8);--soft:light-dark(#5b6b5e,#a9b8ac);--card:light-dark(#ffffff,#f8f2e4);--cink:#1f2a22;--csoft:#5b6b5e;--chip:#eef5e4;--line:#bcd5a3;--acc:#139a94;--ok:#2e9e4f;--miss:#e8604c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.55 "Outfit",sans-serif;overflow-x:clip;min-height:100vh;background:
+ linear-gradient(var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(90deg,var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/20px 20px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 20px,
+ var(--paper)}
+main{max-width:720px;margin:0 auto;padding:0 16px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.r{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:34px 0 18px;text-align:center}
+h1{font:700 clamp(44px,10vw,72px)/1 "Fredoka",sans-serif;margin:0;color:var(--acc)}
+header p{margin:10px auto 0;color:var(--soft);max-width:44ch}
+</style>
+<main>
+<header>
+<h1 class="r">GD&amp;T Match</h1>
+<p class="r" style="animation-delay:.12s">Name the symbol before the timer runs out. Learn all 14 controls from real engineering drawings.</p>
+</header>
+
+<style>
+.card{position:relative;background:var(--card);color:var(--cink);border-radius:28px;padding:20px 18px 24px;box-shadow:0 14px 34px #2e4a2a22;animation-delay:.24s}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chip{background:var(--chip);border-radius:16px;padding:8px 12px}
+.chip span{display:block;font-size:13px;color:var(--csoft)}
+.chip b{font:700 clamp(18px,4.5vw,24px)/1.2 "Martian Mono",monospace}
+.lives{display:flex;gap:6px;margin-top:6px}
+.lives i{width:22px;height:10px;border-radius:999px;background:var(--ok)}
+.lives i.off{background:var(--line)}
+.fcf{display:flex;justify-content:center;margin:22px 0 8px}
+.frame{display:flex;border:3px solid var(--cink);border-radius:4px;background:#fff}
+.frame>div{border-right:3px solid var(--cink);display:grid;place-items:center;padding:6px 14px;font:700 22px "Martian Mono",monospace}
+.frame>div:last-child{border-right:0}
+.frame .sym{width:96px;height:84px;padding:6px}
+.frame svg{width:100%;height:100%}
+.timer{height:8px;background:var(--chip);border-radius:999px;overflow:hidden;margin:14px 0 16px}
+.timer i{display:block;height:100%;width:100%;background:var(--acc);border-radius:999px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:600 17px "Outfit",sans-serif;color:var(--cink);background:var(--chip);border:2px solid transparent;border-radius:16px;min-height:56px;padding:8px 10px;cursor:pointer;transition:transform .08s}
+.opt:hover{border-color:var(--line)}
+.opt:active{transform:scale(.97)}
+.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt.right{background:#2e9e4f22;border-color:var(--ok)}
+.opt.wrong{background:#e8604c22;border-color:var(--miss)}
+.fact{min-height:52px;margin-top:14px;text-align:center;color:var(--csoft);font-size:16px}
+.fact b{color:var(--cink)}
+.ctr{text-align:center}
+.start{font:700 22px "Fredoka",sans-serif;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 32px;min-height:52px;margin-top:8px;cursor:pointer;box-shadow:0 5px 0 #0c6f6a}
+.start:active{transform:translateY(4px);box-shadow:0 1px 0 #0c6f6a}
+.start[hidden],.opts[hidden]{display:none}
+@media(max-width:420px){.opt{font-size:15px}}
+</style>
+<section class="card r" aria-label="Game">
+<div class="row">
+<div class="chip"><span>Score</span><b id="sc">0</b></div>
+<div class="chip"><span>Best</span><b id="bs">0</b></div>
+<div class="chip"><span>Tries</span><div class="lives" id="lv"></div></div>
+</div>
+<div class="fcf"><div class="frame"><div class="sym" id="sym"></div><div id="tol">⌀0.05</div><div id="dat">A</div></div></div>
+<div class="timer"><i id="tm"></i></div>
+<div class="opts" id="opts" hidden></div>
+<div class="fact" id="fact">Each symbol sits in a feature control frame: symbol, tolerance, then datum. Form controls have no datum.</div>
+<div class="ctr"><button class="start" id="go">Start</button></div>
+</section>
+
+<style>
+.ref{margin:26px 0 0}
+.ref h2{font:700 26px "Fredoka",sans-serif;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ref .item{background:var(--card);color:var(--cink);border-radius:16px;padding:10px;display:flex;gap:10px;align-items:center}
+.ref .item svg{width:40px;height:40px;flex:none}
+.ref .item small{display:block;color:var(--csoft);font-size:12px}
+.ref .item div{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.frame>div[hidden]{display:none}
+footer{padding:26px 0 30px;color:var(--soft);font-size:14px;text-align:center}
+</style>
+<section class="ref">
+<h2>All 14 symbols</h2>
+<div class="grid" id="ref"></div>
+</section>
+<footer>A small game by Raisha Hussain. Symbols follow ASME Y14.5.<br><a href="./" style="color:inherit;font-weight:600">More engineering games</a></footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S='stroke="#1f2a22" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const svg=p=>`<svg viewBox="0 0 100 100" ${S}>${p}</svg>`;
+const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=14,l=a+2.6,r=a-2.6;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polyline points="${x2+h*Math.cos(l)},${y2+h*Math.sin(l)} ${x2},${y2} ${x2+h*Math.cos(r)},${y2+h*Math.sin(r)}"/>`};
+const SY=[
+ {n:'Straightness',g:'Form',d:'<line x1="12" y1="50" x2="88" y2="50"/>',f:'Keeps a line on the surface, or an axis, within a straight tolerance zone. No datum needed.'},
+ {n:'Flatness',g:'Form',d:'<polygon points="28,30 90,30 72,70 10,70"/>',f:'Keeps the whole surface between two parallel planes. No datum needed.'},
+ {n:'Circularity',g:'Form',d:'<circle cx="50" cy="50" r="32"/>',f:'Keeps each cross-section of a round feature between two concentric circles.'},
+ {n:'Cylindricity',g:'Form',d:'<circle cx="50" cy="50" r="24"/><line x1="16" y1="86" x2="40" y2="14"/><line x1="60" y1="86" x2="84" y2="14"/>',f:'Keeps the whole round surface between two coaxial cylinders. Combines roundness, straightness and taper.'},
+ {n:'Profile of a line',g:'Profile',d:'<path d="M14 68 A36 36 0 0 1 86 68"/>',f:'Controls a 2D slice of a curved shape within a uniform band.'},
+ {n:'Profile of a surface',g:'Profile',d:'<path d="M14 68 A36 36 0 0 1 86 68 Z"/>',f:'Controls an entire 3D surface within a uniform boundary. The most versatile control.'},
+ {n:'Perpendicularity',g:'Orientation',d:'<line x1="50" y1="16" x2="50" y2="80"/><line x1="14" y1="80" x2="86" y2="80"/>',f:'Keeps a feature at exactly 90° to a datum.'},
+ {n:'Angularity',g:'Orientation',d:'<line x1="14" y1="80" x2="86" y2="80"/><line x1="14" y1="80" x2="80" y2="28"/>',f:'Keeps a feature at a specified basic angle to a datum.'},
+ {n:'Parallelism',g:'Orientation',d:'<line x1="22" y1="82" x2="50" y2="18"/><line x1="50" y1="82" x2="78" y2="18"/>',f:'Keeps a feature parallel to a datum, within two parallel planes or lines.'},
+ {n:'Position',g:'Location',d:'<circle cx="50" cy="50" r="22"/><line x1="50" y1="12" x2="50" y2="88"/><line x1="12" y1="50" x2="88" y2="50"/>',f:'Locates a feature, often a hole, relative to datums. The most used GD&T control.'},
+ {n:'Concentricity',g:'Location',d:'<circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="16"/>',f:'Median points share a datum axis. Removed from ASME Y14.5-2018, but still on older drawings.'},
+ {n:'Symmetry',g:'Location',d:'<line x1="26" y1="30" x2="74" y2="30"/><line x1="12" y1="50" x2="88" y2="50"/><line x1="26" y1="70" x2="74" y2="70"/>',f:'Median points are symmetric about a datum plane. Removed from ASME Y14.5-2018.'},
+ {n:'Circular runout',g:'Runout',d:arrow(28,80,72,24),f:'Checks each circular element as the part spins on its datum axis.'},
+ {n:'Total runout',g:'Runout',d:'<polyline points="20,84 64,84"/>'+arrow(20,84,46,24)+arrow(50,84,76,24),f:'Checks the whole surface as the part spins and the indicator travels along it.'}
+];
+const tols=['0.05','0.1','0.02','0.2','0.08','0.01'];
+let score=0,best=0,lives=3,cur=null,running=false,t0=0,limit=10,lock=false,raf=0,last=-1;
+try{best=parseInt(localStorage.getItem('gdtBest'))||0}catch(e){}
+
+$('ref').innerHTML=SY.map(s=>`<div class="item">${svg(s.d)}<div>${s.n}<small>${s.g}</small></div></div>`).join('');
+function upd(){$('sc').textContent=score;$('bs').textContent=Math.max(best,score);$('lv').innerHTML=[0,1,2].map(i=>`<i class="${i<lives?'':'off'}"></i>`).join('')}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function next(){
+  lock=false;let i;do{i=Math.random()*SY.length|0}while(i===last);last=i;cur=SY[i];
+  $('sym').innerHTML=svg(cur.d);
+  const pre=['Position','Concentricity'].includes(cur.n)?'⌀':'';
+  $('tol').textContent=pre+tols[Math.random()*tols.length|0];
+  $('dat').hidden=cur.g==='Form';
+  const pool=SY.filter(s=>s!==cur),same=shuffle(pool.filter(s=>s.g===cur.g)),other=shuffle(pool.filter(s=>s.g!==cur.g));
+  const wrong=[...same.slice(0,1),...other].slice(0,3);
+  $('opts').innerHTML=shuffle([cur,...wrong]).map(s=>`<button class="opt" data-n="${s.n}">${s.n}</button>`).join('');
+  $('fact').textContent='What does this symbol control?';
+  limit=Math.max(4,10-score*0.35);t0=performance.now();
+  cancelAnimationFrame(raf);tick();
+}
+function tick(){
+  if(!running||lock)return;
+  const left=1-(performance.now()-t0)/1000/limit;
+  $('tm').style.width=Math.max(0,left*100)+'%';
+  if(left<=0){answer(null);return}
+  raf=requestAnimationFrame(tick);
+}
+function answer(name){
+  if(lock)return;lock=true;
+  const ok=name===cur.n;
+  for(const b of $('opts').children){if(b.dataset.n===cur.n)b.classList.add('right');else if(b.dataset.n===name)b.classList.add('wrong')}
+  if(ok)score++;else lives--;
+  $('fact').innerHTML=`<b>${ok?'Yes!':name?'Not quite.':'Time!'} ${cur.n}</b> (${cur.g}): ${cur.f}`;
+  upd();
+  setTimeout(()=>{if(lives<=0)over();else next()},ok?1400:2600);
+}
+function over(){
+  running=false;best=Math.max(best,score);try{localStorage.setItem('gdtBest',best)}catch(e){}
+  $('opts').hidden=true;$('go').hidden=false;$('go').textContent='Play again';
+  $('fact').innerHTML=`<b>${score} symbols named.</b> Check the reference below and try again.`;upd();
+}
+function start(){score=0;lives=3;running=true;$('go').hidden=true;$('opts').hidden=false;upd();next()}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(b.dataset.n)});
+$('go').addEventListener('click',start);
+$('sym').innerHTML=svg(SY[9].d);upd();
+}
+</script>
+</body>
+</html>
