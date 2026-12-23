@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Engineering Games by Wasima Raisha Hussain</title>
-<meta name="description" content="Three quick engineering games: tolerances, GD&amp;T symbols and unit conversions.">
-<meta property="og:title" content="Engineering Games by Wasima Raisha Hussain">
-<meta property="og:description" content="Three quick engineering games: tolerances, GD&amp;T symbols and unit conversions.">
+<title>Games by Wasima Raisha Hussain</title>
+<meta name="description" content="Quick games: tolerances, GD&amp;T symbols, unit conversions and paper cranes.">
+<meta property="og:title" content="Games by Wasima Raisha Hussain">
+<meta property="og:description" content="Quick games: tolerances, GD&amp;T symbols, unit conversions and paper cranes.">
 <meta property="og:image" content="https://r-r-h.github.io/games/hub.png">
 <meta property="og:url" content="https://r-r-h.github.io/games/">
 <meta name="twitter:card" content="summary_large_image">
@@ -43,14 +43,10 @@ footer{padding:30px 0 34px;color:var(--soft);font-size:14px;text-align:center}
 <body>
 <main>
 <header>
-<h1 class="r">Engineering Games</h1>
-<p class="r" style="animation-delay:.1s">Three quick games about the stuff engineers use every day. Each one takes about a minute. How high can you score?</p>
+<h1 class="r">Games</h1>
+<p class="r" style="animation-delay:.1s">Four quick games, from engineering basics to paper cranes. Each one takes about a minute. How high can you score?</p>
 </header>
 <section class="games" id="games"></section>
-<h2 style="font:700 32px 'Fredoka',sans-serif;margin:32px 0 16px">Just for Fun</h2>
-<section class="games">
-<a class="g" href="lantern-flight.html"><div class="art"><svg viewBox="0 0 240 120"><rect x="20" y="8" width="200" height="104" rx="20" fill="#3d3a6b"/><circle cx="170" cy="58" r="28" fill="none" stroke="#98f5e1" stroke-width="7"/><path d="M52 58l20 10h24l14-18 12 6-10 1-12 24H76z" fill="#fdfcdc"/><path d="M76 68h22L82 34z" fill="#fdfcdc"/><circle cx="90" cy="96" r="9" fill="#ffd166"/></svg></div><h2 style="color:#7b5e9e">Lantern Flight</h2><p>Fly a paper crane, carry lanterns through the moon ring and outfly the rival kite.</p><span class="play" style="background:#7b5e9e">Play</span></a>
-</section>
 <footer>Made for fun by Wasima Raisha Hussain</footer>
 </main>
 <script>
@@ -61,7 +57,9 @@ const G=[
  {h:'gdt-match.html',t:'GD&amp;T Match',c:'#139a94',bt:'#fff',d:'Name the GD&amp;T symbol before the timer runs out. Learn all 14 controls.',
   a:'<svg viewBox="0 0 240 120"><rect x="40" y="32" width="160" height="56" fill="#fff" stroke="#1f2a22" stroke-width="3"/><line x1="96" y1="32" x2="96" y2="88" stroke="#1f2a22" stroke-width="3"/><line x1="160" y1="32" x2="160" y2="88" stroke="#1f2a22" stroke-width="3"/><circle cx="68" cy="60" r="13" fill="none" stroke="#1f2a22" stroke-width="3"/><line x1="68" y1="40" x2="68" y2="80" stroke="#1f2a22" stroke-width="3"/><line x1="48" y1="60" x2="88" y2="60" stroke="#1f2a22" stroke-width="3"/><text x="128" y="67" text-anchor="middle" font-family="monospace" font-weight="700" font-size="18" fill="#1f2a22">⌀0.1</text><text x="180" y="67" text-anchor="middle" font-family="monospace" font-weight="700" font-size="18" fill="#1f2a22">A</text></svg>'},
  {h:'unit-sprint.html',t:'Unit Sprint',c:'#e3a500',bt:'#1f2a22',d:'Convert psi, N·m, knots and more against a 60-second clock.',
-  a:'<svg viewBox="0 0 240 120"><text x="120" y="70" text-anchor="middle" font-family="monospace" font-weight="700" font-size="26" fill="#1f2a22">psi → <tspan fill="#b07f00">kPa</tspan></text></svg>'}
+  a:'<svg viewBox="0 0 240 120"><text x="120" y="70" text-anchor="middle" font-family="monospace" font-weight="700" font-size="26" fill="#1f2a22">psi → <tspan fill="#b07f00">kPa</tspan></text></svg>'},
+ {h:'lantern-flight.html',t:'Lantern Flight',c:'#7b5e9e',bt:'#fff',d:'Fly a paper crane, carry lanterns through the moon ring and outfly the rival kite.',
+  a:'<svg viewBox="0 0 240 120"><rect x="20" y="8" width="200" height="104" rx="20" fill="#3d3a6b"/><circle cx="170" cy="58" r="28" fill="none" stroke="#98f5e1" stroke-width="7"/><path d="M52 58l20 10h24l14-18 12 6-10 1-12 24H76z" fill="#fdfcdc"/><path d="M76 68h22L82 34z" fill="#fdfcdc"/><circle cx="90" cy="96" r="9" fill="#ffd166"/></svg>'}
 ];
 document.getElementById('games').innerHTML=G.map((g,i)=>`<a class="g r" style="animation-delay:${.2+i*.1}s" href="${g.h}"><div class="art">${g.a}</div><h2 style="color:${g.c==='#e3a500'?'#b07f00':g.c}">${g.t}</h2><p>${g.d}</p><span class="play" style="background:${g.c};color:${g.bt}">Play</span></a>`).join('');
 }
