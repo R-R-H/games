@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lantern Flight</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#14213d;color:#fff;font:16px system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#o{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#14213de6}
+#o h1{margin:0 0 8px;color:#ffd6a5}#o p{max-width:320px;line-height:1.5}
+button{font:600 18px system-ui;padding:14px 32px;border:0;border-radius:30px;background:#ffd6a5;color:#14213d}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="o"><h1 id="h">Lantern Flight</h1><p id="p">Fly your paper crane. Catch a glowing lantern, then carry it through the drifting moon ring. Dodge storm clouds, and don't let the rival kite steal your light.<br><br>Drag anywhere to steer (or use arrow keys). 90 seconds.</p><button id="b">Take off</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),$=id=>document.getElementById(id);
+let W,H,me,rival,lamp,ring,clouds,you,them,time,on=false,target=null,keys={},last=0,msg='',msgT=0;
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+const stars=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*1.5+.5]);
+const rnd=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const newLamp=()=>({x:rnd(30,W-30),y:rnd(90,H-60)});
+function start(){
+ me={x:W*.2,y:H*.6,face:1,has:false,stun:0};rival={x:W*.8,y:H*.3,face:-1,has:false,stun:0};
+ lamp=newLamp();ring={x:W/2,y:H/2,t:0};
+ clouds=[0,1,2].map(i=>({x:rnd(0,W),y:H*(.25+i*.25),v:rnd(35,75)*(i%2?-1:1)}));
+ you=them=0;time=90;on=true;target=null;msg='';msgT=0;$('o').style.display='none';
+}
+$('b').onclick=start;
+const point=e=>{if(on)target={x:e.clientX,y:e.clientY-50}};
+c.addEventListener('pointerdown',point);c.addEventListener('pointermove',e=>{if(e.buttons)point(e)});
+addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){keys[e.key]=1;target=null;e.preventDefault()}});
+addEventListener('keyup',e=>delete keys[e.key]);
+function move(p,tx,ty,sp,dt){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d>3){const s=Math.min(d,sp*dt);p.x+=dx/d*s;p.y+=dy/d*s;if(Math.abs(dx)>2)p.face=Math.sign(dx)}
+ p.x=Math.max(20,Math.min(W-20,p.x));p.y=Math.max(70,Math.min(H-20,p.y))}
+function say(t){msg=t;msgT=1.4}
+function drop(p){if(p.has){p.has=false;lamp=newLamp()}}
+function update(dt){
+ time-=dt;msgT-=dt;
+ ring.t+=dt;ring.x=W/2+Math.sin(ring.t*.6)*W*.32;ring.y=H*.45+Math.sin(ring.t*1.1)*H*.2;
+ for(const k of clouds){k.x+=k.v*dt;if(k.x>W+70)k.x=-70;if(k.x<-70)k.x=W+70}
+ for(const p of [me,rival])p.stun-=dt;
+ if(me.stun<=0){
+  const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0),ky=(keys.ArrowDown||0)-(keys.ArrowUp||0);
+  if(kx||ky)move(me,me.x+kx*100,me.y+ky*100,270,dt);else if(target)move(me,target.x,target.y,270,dt)}
+ if(rival.stun<=0){const g=rival.has?ring:me.has?me:lamp;move(rival,g.x,g.y,105,dt)}
+ for(const [p,o] of [[me,rival],[rival,me]]){
+  if(!p.has&&!o.has&&p.stun<=0&&dist(p,lamp)<30){p.has=true}
+  if(p.has&&dist(p,ring)<30){p.has=false;lamp=newLamp();if(p===me){you+=10;say('+10 You lit the moon!')}else{them+=10;say('Rival scored')}}
+  for(const k of clouds)if(p.stun<=0&&Math.abs(p.x-k.x)<42&&Math.abs(p.y-k.y)<24){p.stun=.9;drop(p);if(p===me){target=null;say('Zapped!')}}
+ }
+ if(dist(me,rival)<32){
+  for(const [a,b] of [[me,rival],[rival,me]])if(a.has&&b.stun<=0){a.has=false;b.has=true;a.stun=1.2;say(b===me?'You took it back!':'Stolen!');break}}
+ if(time<=0){on=false;$('h').textContent=you>them?'You win!':you<them?'Rival wins':'A tie';$('p').textContent='You '+you+', rival '+them+'.';$('b').textContent='Fly again';$('o').style.display='flex'}
+}
+function poly(col,pts){x.fillStyle=col;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.fill()}
+function glow(px,py,r){x.shadowColor='#ffb347';x.shadowBlur=20;x.fillStyle='#ffd166';x.beginPath();x.arc(px,py,r,0,7);x.fill();x.shadowBlur=0}
+function flier(p,col,dark,t){
+ x.save();x.translate(p.x,p.y);x.scale(p.face,1);x.globalAlpha=p.stun>0&&Math.floor(t*10)%2?.35:1;
+ const f=Math.sin(t*9)*12;
+ poly(dark,[[-4,0],[6,0],[-10,-16-f]]);
+ poly(col,[[-26,-10],[-6,0],[14,0],[24,-14],[34,-10],[26,-9],[16,9],[-8,9]]);
+ poly(col,[[-8,1],[10,1],[-2,-20+f]]);
+ x.restore();if(p.has)glow(p.x,p.y+20,8)
+}
+function draw(t){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14213d');g.addColorStop(1,'#7b5e9e');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#fff9';for(const s of stars)x.fillRect(s[0]*W,s[1]*H*.7,s[2],s[2]);
+ poly('#22223b',[[0,H],[0,H-40],[W*.25,H-90],[W*.5,H-35],[W*.75,H-110],[W,H-50],[W,H]]);
+ if(!me)return;
+ x.strokeStyle='#e0fbfc';x.lineWidth=7;x.shadowColor='#98f5e1';x.shadowBlur=18;x.beginPath();x.arc(ring.x,ring.y,36,0,7);x.stroke();x.shadowBlur=0;
+ if(!me.has&&!rival.has)glow(lamp.x,lamp.y+Math.sin(t*3)*3,11);
+ flier(rival,'#ef476f','#a4243b',t);flier(me,'#fdfcdc','#c9c6a8',t);
+ for(const k of clouds){x.fillStyle='#4a4e69';x.beginPath();for(const [a,b,r] of [[-24,4,18],[0,-6,24],[26,4,18]]){x.moveTo(k.x+a+r,k.y+b);x.arc(k.x+a,k.y+b,r,0,7)}x.fill();
+  poly('#ffd166',[[k.x,k.y+10],[k.x-8,k.y+28],[k.x-1,k.y+25],[k.x-5,k.y+40],[k.x+9,k.y+19],[k.x+2,k.y+21],[k.x+7,k.y+10]])}
+ x.fillStyle='#fff';x.font='600 17px system-ui';x.textAlign='left';x.fillText('You '+you,16,34);x.textAlign='right';x.fillText('Rival '+them,W-16,34);x.textAlign='center';x.fillText(Math.max(0,Math.ceil(time))+'s',W/2,34);
+ if(msgT>0){x.fillStyle='#ffd6a5';x.fillText(msg,W/2,64)}
+}
+function loop(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;if(on)update(dt);draw(ms/1000);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
